@@ -5,6 +5,19 @@ import { LandingHero, type LandingHeroData } from "@/components/landing-hero";
 import { services } from "@/lib/services";
 import { HUMAN_CTX } from "@/lib/contracts/services";
 import { safe, timeAgo } from "@/lib/utils";
+import { SITE_URL } from "@/lib/site";
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "AgentInvoice",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  description: "Headless invoicing SaaS: Claude, ChatGPT and other AI agents create invoices over MCP; risky actions wait for human approval. Full audit trail and kill switch.",
+  url: SITE_URL,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Hamid Raza" },
+};
 
 const FEATURES = [
   { icon: PlugZap, title: "MCP-native", body: "13 typed tools for Claude, ChatGPT and any MCP client — list, draft, request-send, record payments, chase overdue." },
@@ -38,6 +51,7 @@ export default function Landing() {
   };
   return (
     <MarketingShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <LandingHero data={heroData} />
       <div className="landing-dark">
       {/* Features */}
