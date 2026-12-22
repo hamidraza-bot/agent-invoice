@@ -2,6 +2,10 @@
 
 **Headless invoicing for humans and AI agents — agents draft, humans approve.**
 
+🚀 **Live demo:** https://agent-invoice-xi.vercel.app — no login, seeded demo
+data. Dashboard: https://agent-invoice-xi.vercel.app/dashboard ·
+MCP endpoint: `https://agent-invoice-xi.vercel.app/api/mcp`
+
 [![CI](https://github.com/hamidraza-bot/agent-invoice/actions/workflows/ci.yml/badge.svg)](https://github.com/hamidraza-bot/agent-invoice/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org)
