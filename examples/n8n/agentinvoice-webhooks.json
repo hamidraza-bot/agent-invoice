@@ -1,0 +1,11 @@
+{
+  "name": "AgentInvoice webhook receiver (example)",
+  "nodes": [
+    { "parameters": { "httpMethod": "POST", "path": "agentinvoice", "responseMode": "onReceived" },
+      "id": "wh", "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [240, 300] },
+    { "parameters": { "jsCode": "// Verify HMAC: header x-agentinvoice-signature = sha256=<hex>\n// HMAC-SHA256(WEBHOOK_SIGNING_SECRET, rawBody). Reject mismatches.\nconst event = $input.first().json.body?.event;\nreturn [{ json: { event, received: true } }];" },
+      "id": "verify", "name": "Verify + route", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [460, 300] }
+  ],
+  "connections": { "Webhook": { "main": [[{ "node": "Verify + route", "type": "main", "index": 0 }]] } },
+  "meta": { "note": "Import into n8n, copy the production webhook URL into AgentInvoice webhook endpoints. Events: invoice.sent, invoice.paid, payment.recorded, approval.requested." }
+}
