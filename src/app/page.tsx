@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Bot, Check, FileText, HandCoins, Languages, PlugZap, ScrollText, ShieldCheck, Sparkles, Wallet, Zap } from "lucide-react";
+import { ArrowRight, Bot, Check, FileText, HandCoins, Languages, PlugZap, ScrollText, ShieldCheck, Wallet, Zap } from "lucide-react";
 import { MarketingShell } from "@/components/marketing";
-import { LandingDemo } from "@/components/landing-demo";
+import { LandingHero, type LandingHeroData } from "@/components/landing-hero";
+import { services } from "@/lib/services";
+import { HUMAN_CTX } from "@/lib/contracts/services";
+import { safe, timeAgo } from "@/lib/utils";
 
 const FEATURES = [
   { icon: PlugZap, title: "MCP-native", body: "13 typed tools for Claude, ChatGPT and any MCP client — list, draft, request-send, record payments, chase overdue." },
@@ -21,33 +24,22 @@ const FAQ = [
   ["Which currencies and languages?", "PKR, USD, EUR, GBP and AED with integer minor-unit money (no float rounding). Interface in English and Urdu (RTL), collection drafts also in Roman Urdu."],
 ];
 export default function Landing() {
+  const summary = safe(() => services.dashboardSummary(HUMAN_CTX), null);
+  const audit = safe(() => services.listAudit(HUMAN_CTX, { actorType: "agent", pageSize: 4 }).entries, []);
+  const heroData: LandingHeroData = {
+    revenueThisMonthMinor: summary?.revenueThisMonthMinor ?? 0,
+    outstandingMinor: summary?.outstandingMinor ?? 0,
+    overdueMinor: summary?.overdueMinor ?? 0,
+    overdueCount: summary?.overdueCount ?? 0,
+    avgDaysToPay: summary?.avgDaysToPay ?? null,
+    revenueByMonth: summary?.revenueByMonth ?? [],
+    statusCounts: summary?.statusCounts ?? { draft: 0, sent: 0, paid: 0, overdue: 0, void: 0 },
+    activity: audit.map((a) => ({ action: a.action, actorName: a.actorName, when: timeAgo(a.createdAt) })),
+  };
   return (
     <MarketingShell>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "radial-gradient(60% 50% at 50% 0%, rgba(124,58,237,.22), transparent 70%)" }} />
-        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pt-24">
-          <p className="mx-auto w-fit rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-muted">
-            <Sparkles className="me-1.5 inline h-3.5 w-3.5 text-accent" />Headless invoicing · MCP server included
-          </p>
-          <h1 className="mx-auto mt-6 max-w-3xl text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-            Ask Claude. <span className="grad-text">Approve.</span> Get paid.
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
-            AgentInvoice is invoicing your AI agent can run over MCP — drafting, chasing and recording —
-            while risky actions wait for your one-tap approval. Built for freelancers and small teams, in English and اردو.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/dashboard" className="grad inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 font-semibold text-white shadow-[var(--shadow-lg)]">
-              Try the live demo — no login<ArrowRight className="h-4 w-4 flip-rtl" /></Link>
-            <Link href="/dashboard/connect" className="inline-flex items-center gap-2 rounded-2xl border border-line bg-surface px-6 py-3.5 font-semibold">
-              <PlugZap className="h-4 w-4 text-accent" />Connect your agent</Link>
-          </div>
-          <p className="mt-4 text-[13px] text-muted">Demo mode is seeded sample data · Simulated paths are labelled · No card required</p>
-          <div className="mt-12 text-left"><LandingDemo /></div>
-        </div>
-      </section>
-
+      <LandingHero data={heroData} />
+      <div className="landing-dark">
       {/* Features */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="features">
         <h2 id="features" className="text-center text-3xl font-bold tracking-tight">Everything invoicing needs. <span className="grad-text">Nothing an agent can abuse.</span></h2>
@@ -157,10 +149,11 @@ export default function Landing() {
         </div>
         <div className="grad mt-12 rounded-3xl p-8 text-center text-white shadow-[var(--shadow-lg)]">
           <h2 className="text-2xl font-bold">Your next invoice is one sentence away.</h2>
-          <p className="mx-auto mt-2 max-w-md text-white/85">Open the demo, approve an agent&rsquo;s request, then connect Claude in under a minute.</p>
-          <Link href="/dashboard" className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 font-semibold text-indigo-700">Open live demo<ArrowRight className="h-4 w-4 flip-rtl" /></Link>
+          <p className="mx-auto mt-2 max-w-md text-[#0b2e1c]/80">Open the demo, approve an agent&rsquo;s request, then connect Claude in under a minute.</p>
+          <Link href="/dashboard" className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 font-semibold text-[#0b2e1c]">Open live demo<ArrowRight className="h-4 w-4 flip-rtl" /></Link>
         </div>
       </section>
+      </div>
     </MarketingShell>
   );
 }
